@@ -15,6 +15,10 @@ import hashlib
 import time
 import re
 
+# Keep the stored job list small. GitHub rejects files over 100 MB.
+MAX_SAVED_JOBS = 500
+
+
 class JobSearchAPI:
     """Real job search using multiple free APIs"""
     
@@ -277,7 +281,8 @@ class JobSearchAPI:
         existing_urls = {job["url"] for job in existing_jobs}
         new_jobs = [job for job in jobs if job["url"] not in existing_urls]
         
-        all_jobs = existing_jobs + new_jobs
+        # Newest jobs first, then keep only the newest MAX_SAVED_JOBS
+        all_jobs = (new_jobs + existing_jobs)[:MAX_SAVED_JOBS]
         
         with open(jobs_file, "w", encoding="utf-8") as f:
             json.dump(all_jobs, f, indent=2, ensure_ascii=False)
